@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Escala 12x36</title>
+<meta name="claude:search" content="Calendário de escala de plantão 12x36 com turnos diurno e noturno. Permite marcar SAP, férias, licenças, doação de sangue, troca de plantão e DEJEP, com limites, avisos de um dia antes e sons suaves. Visual simples, com uma cor para cada tipo de marcação, parecido com uma agenda de plantões.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5FBF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escala 12x36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F2F4F7;--surface:#FFFFFF;--text:#1B2430;--muted:#566272;--border:#D3D9E1;--border-strong:#9AA5B4;
+  --accent:#1F5FBF;--accent-bg:#DCE9FA;--on-dark:#FFFFFF;--ink:#1B2430;--danger:#B3261E;
+  --tb-yellow:#FBF0C8;--tt-yellow:#6B4E00;
+  --tb-violet:#E6E3FA;--tt-violet:#3F3590;
+  --tb-blue:#DCE9FA;--tt-blue:#164A8C;
+  --tb-aqua:#D3F0EA;--tt-aqua:#0B5A4B;
+  --tb-orange:#FBE2CC;--tt-orange:#8A3F0A;
+  --tb-red:#FADADA;--tt-red:#8F1F1F;
+  --tb-magenta:#F8DAE9;--tt-magenta:#8A1F55;
+  --tb-green:#DDF0D2;--tt-green:#2F5F12;
+  --tb-neutral:#E7EAEE;--tt-neutral:#4A5563;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#12171D;--surface:#1B222B;--text:#E8ECF1;--muted:#9AA6B5;--border:#2F3946;--border-strong:#5A6677;
+    --accent:#6FA2F0;--accent-bg:#1B3557;--on-dark:#12171D;--ink:#E8ECF1;--danger:#F2928B;
+    --tb-yellow:#4A3C0E;--tt-yellow:#F2D77A;
+    --tb-violet:#2F2A5C;--tt-violet:#C9C3F5;
+    --tb-blue:#1B3557;--tt-blue:#A9CBF5;
+    --tb-aqua:#123F39;--tt-aqua:#8FDCCB;
+    --tb-orange:#4F2B12;--tt-orange:#F5BE90;
+    --tb-red:#4E1E1E;--tt-red:#F5AAAA;
+    --tb-magenta:#4F1E3A;--tt-magenta:#F2AACB;
+    --tb-green:#24401A;--tt-green:#B5E09A;
+    --tb-neutral:#2A323C;--tt-neutral:#B7C1CE;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12171D;--surface:#1B222B;--text:#E8ECF1;--muted:#9AA6B5;--border:#2F3946;--border-strong:#5A6677;
+  --accent:#6FA2F0;--accent-bg:#1B3557;--on-dark:#12171D;--ink:#E8ECF1;--danger:#F2928B;
+  --tb-yellow:#4A3C0E;--tt-yellow:#F2D77A;
+  --tb-violet:#2F2A5C;--tt-violet:#C9C3F5;
+  --tb-blue:#1B3557;--tt-blue:#A9CBF5;
+  --tb-aqua:#123F39;--tt-aqua:#8FDCCB;
+  --tb-orange:#4F2B12;--tt-orange:#F5BE90;
+  --tb-red:#4E1E1E;--tt-red:#F5AAAA;
+  --tb-magenta:#4F1E3A;--tt-magenta:#F2AACB;
+  --tb-green:#24401A;--tt-green:#B5E09A;
+  --tb-neutral:#2A323C;--tt-neutral:#B7C1CE;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:16px 14px 28px}
+h1{font-size:22px;font-weight:600;margin:0}
+.sub{font-size:14px;color:var(--muted);margin:2px 0 14px}
+button,input,select{font:inherit;color:var(--text)}
+button{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;min-width:0}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[hidden]{display:none}
+.tg[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent)}
+input,select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:44px;min-width:0}
+.row{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.row>*{min-width:0}
+.lab{font-size:13px;color:var(--muted)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin:0 0 14px}
+.sec{font-size:14px;font-weight:600;margin:16px 0 6px;padding-top:14px;border-top:1px solid var(--border)}
+.al{font-size:14px;line-height:1.4;border-radius:8px;padding:9px 11px;margin:0 0 6px;border:1px solid var(--border)}
+.al.w{background:var(--tb-yellow);color:var(--tt-yellow);border-color:var(--tt-yellow)}
+.al.s{background:var(--tb-green);color:var(--tt-green);border-color:var(--tt-green)}
+.al.n{background:var(--surface);color:var(--text)}
+#grid button{height:60px;min-height:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 4px;text-align:center;font-size:12px;color:var(--muted)}
+.pill{font-size:11px;line-height:14px;padding:0 4px;border-radius:4px;background:var(--ink);color:var(--bg)}
+.stat{border-radius:8px;padding:10px}
+.agl{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:0 0 6px;min-height:44px;font-size:14px}
+.agl b{color:var(--accent);font-weight:600;flex:none}
+.stat .l{font-size:12px}
+.stat .v{font-size:22px;font-weight:600;line-height:1.2}
+textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Escala 12x36</h1>
+<p class="sub">Plantão diurno e noturno, com marcações e avisos</p>
+
+<div id="alerts" style="margin:0 0 12px"></div>
+
+<div class="row" style="justify-content:space-between">
+  <button id="prev" aria-label="Mês anterior">‹</button>
+  <div id="title" style="font-size:17px;font-weight:600;text-align:center;flex:1"></div>
+  <button id="next" aria-label="Próximo mês">›</button>
+</div>
+
+<div class="row">
+  <button id="tD" class="tg" style="flex:1" aria-pressed="true">Diurno 06h–18h</button>
+  <button id="tN" class="tg" style="flex:1" aria-pressed="false">Noturno 18h–06h</button>
+</div>
+
+<div class="row">
+  <label class="lab" for="mode">Escala</label>
+  <select id="mode" style="flex:1">
+    <option value="odd">Dias ímpares</option>
+    <option value="even">Dias pares</option>
+    <option value="cont">Alternado contínuo</option>
+  </select>
+</div>
+<div class="row" id="startRow">
+  <label class="lab" for="start">1º plantão</label>
+  <input type="date" id="start" style="flex:1">
+</div>
+
+<div class="wk" aria-hidden="true"><div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div></div>
+<div id="grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 14px"></div>
+
+<div class="card">
+  <div id="sel" style="font-size:15px;font-weight:600;margin:0 0 10px"></div>
+  <div class="row" style="margin:0 0 4px">
+    <label class="lab" for="qty">Dias seguidos</label>
+    <input type="number" id="qty" min="1" max="366" step="1" value="1" inputmode="numeric" style="width:84px">
+  </div>
+  <div class="lab" style="margin:0 0 12px">SAP e doação de sangue: 1 dia por vez. Férias: até 30 dias. Demais opções: sem limite.</div>
+
+  <div class="lab" style="margin:0 0 6px">Marcações</div>
+  <div id="opts" class="g2"></div>
+
+  <div class="sec">Troca de plantão</div>
+  <div class="lab" style="margin:0 0 6px">Para trabalhar em plantão que não é o seu</div>
+  <div class="g2">
+    <button id="swD">Trocar: diurno 06–18</button>
+    <button id="swN">Trocar: noturno 18–06</button>
+  </div>
+
+  <div class="sec">DEJEP a partir do dia selecionado</div>
+  <div class="g2">
+    <button class="tg" data-h="7:00" aria-pressed="false">7:00</button>
+    <button class="tg" data-h="8:00" aria-pressed="false">8:00</button>
+    <button class="tg" data-h="9:00" aria-pressed="false">9:00</button>
+    <button class="tg" data-h="21:00" aria-pressed="false">21:00 (noturno)</button>
+  </div>
+  <div class="lab" style="margin-top:6px">Com 1 dia, tocar no mesmo horário de novo remove.</div>
+
+  <div id="err" aria-live="polite" aria-atomic="true" style="font-size:14px;min-height:20px;margin-top:8px"></div>
+</div>
+
+<div id="sum" class="g2" style="gap:8px;margin:0 0 12px"></div>
+<div class="g2" style="margin:0 0 8px">
+  <button id="rem" hidden>Baixar lembretes (.ics)</button>
+  <button id="copy">Copiar resumo</button>
+</div>
+<textarea id="cp" readonly hidden aria-label="Resumo do mês"></textarea>
+<button id="snd" class="tg" aria-pressed="true" style="width:100%;margin-top:8px">Som suave: ligado</button>
+<button id="wipe" style="width:100%;margin-top:8px;color:var(--danger);border-color:var(--danger)">Apagar todas as marcações deste aparelho</button>
+<div class="card" style="margin-top:14px">
+  <div style="font-size:15px;font-weight:600;margin:0 0 4px">Agenda do celular</div>
+  <div class="lab" style="margin:0 0 10px">Toque em Adicionar para abrir o Google Agenda com o evento pronto, sem baixar arquivo. O alarme toca conforme as notificações do seu Google Agenda.</div>
+  <div id="agList"></div>
+  <div class="lab" style="margin-top:8px">Configuração única: no Google Agenda, abra Configurações, escolha a sua agenda e, em notificações de eventos de dia inteiro, acrescente 3 dias antes e 1 dia antes, às 9:00. Os nomes das opções podem variar um pouco.</div>
+</div>
+<p class="lab" style="margin:14px 0 0">Calendário limpo ao abrir pela primeira vez. As marcações ficam salvas só neste aparelho, neste navegador — elas não vão no link nem no código. Quem receber o link abre o calendário vazio, com as marcações dele.</p>
+</main>
+
+<script>
+const M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const W=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const ST={
+sap:{l:'SAP',c:'SAP',h:'blue'},
+ferias:{l:'Férias',c:'FÉR',h:'aqua'},
+prem:{l:'Licença prêmio',c:'LP',h:'orange'},
+sangue:{l:'Doação de sangue',c:'DOA',h:'red'},
+saude:{l:'Licença saúde',c:'LS',h:'magenta'}
+};
+const HRS=['7:00','8:00','9:00','21:00'];
+const SND={sap:[523.25,659.25],ferias:[659.25,783.99,1046.5],prem:[587.33,880],sangue:[440,659.25],saude:[392,523.25],troca:[698.46,880],dejep:[523.25,783.99],clear:[523.25],alert:[783.99,587.33],block:[330,277.18]};
+const SK='escala1236_v1';
+const now=new Date();
+let y=now.getFullYear(),m=now.getMonth(),turno='D',mode='odd',clearing=false,soundOn=true,AC=null,DL=null;
+let marks={},swaps={},dejeps={};
+let sel=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const $=id=>document.getElementById(id);
+const fmt=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
+const full=d=>fmt(d)+'/'+d.getFullYear();
+const parseK=k=>{const p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);};
+const addDays=(d,i)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);
+const dayDiff=(a,b)=>Math.round((a-b)/86400000);
+const today0=()=>new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const KEYRE=/^\d{4}-\d{2}-\d{2}$/;
+$('start').value=key(sel);
+
+function load(){
+  try{
+    const raw=localStorage.getItem(SK);if(!raw)return;
+    const o=JSON.parse(raw);
+    Object.keys(o.marks||{}).forEach(k=>{if(KEYRE.test(k)&&ST[o.marks[k]])marks[k]=o.marks[k];});
+    Object.keys(o.swaps||{}).forEach(k=>{if(KEYRE.test(k)&&(o.swaps[k]==='D'||o.swaps[k]==='N'))swaps[k]=o.swaps[k];});
+    Object.keys(o.dejeps||{}).forEach(k=>{if(KEYRE.test(k)&&HRS.indexOf(o.dejeps[k])>=0)dejeps[k]=o.dejeps[k];});
+    if(o.turno==='D'||o.turno==='N')turno=o.turno;
+    if(o.mode==='odd'||o.mode==='even'||o.mode==='cont')mode=o.mode;
+    if(o.start&&KEYRE.test(o.start))$('start').value=o.start;
+    if(o.soundOn===false)soundOn=false;
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(SK,JSON.stringify({marks:marks,swaps:swaps,dejeps:dejeps,turno:turno,mode:mode,start:$('start').value,soundOn:soundOn}));}catch(e){}
+}
+function msg(t,bad){const e=$('err');e.textContent=t;e.style.color=bad?'var(--danger)':'var(--muted)';}
+function tone(f,t0,dur,vol){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(vol,t0+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+0.05);
+}
+function play(name){
+  if(!soundOn)return;
+  try{
+    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();}
+    if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime+0.01;
+    (SND[name]||SND.clear).forEach((f,i)=>tone(f,t+i*0.16,0.7,0.07));
+  }catch(e){}
+}
+function tint(h){return ['var(--tb-'+h+')','var(--tt-'+h+')'];}
+function isDuty(d){
+  if(mode==='odd')return d.getDate()%2===1;
+  if(mode==='even')return d.getDate()%2===0;
+  const p=$('start').value.split('-');
+  if(p.length<3)return false;
+  const s=new Date(+p[0],+p[1]-1,+p[2]);
+  const diff=Math.round((d-s)/86400000);
+  return (((diff%2)+2)%2)===0;
+}
+const dutyHue=()=>turno==='D'?'yellow':'violet';
+const dutyTxt=()=>turno==='D'?'06–18':'18–06';
+
+function renderAlerts(){
+  const T=today0(),tom=addDays(T,1),tk=key(tom);
+  const a=[];
+  const it=[];
+  if(marks[tk])it.push(ST[marks[tk]].l);
+  if(swaps[tk])it.push('Troca de plantão '+(swaps[tk]==='D'?'diurno 06–18':'noturno 18–06'));
+  if(dejeps[tk])it.push('DEJEP às '+dejeps[tk]);
+  if(it.length)a.push(['w','Amanhã ('+full(tom)+'): '+it.join(' · ')]);
+  else a.push(['n','Nada marcado para amanhã ('+fmt(tom)+').']);
+  const d3=addDays(T,3),k3=key(d3),i3=[];
+  if(marks[k3])i3.push(ST[marks[k3]].l);
+  if(swaps[k3])i3.push('Troca de plantão '+(swaps[k3]==='D'?'diurno 06–18':'noturno 18–06'));
+  if(dejeps[k3])i3.push('DEJEP às '+dejeps[k3]);
+  if(i3.length)a.push(['w','Em 3 dias ('+full(d3)+'): '+i3.join(' · ')]);
+  const ds=Object.keys(marks).filter(k=>marks[k]==='sangue').sort();
+  const past=ds.filter(k=>parseK(k)<=T);
+  if(past.length){
+    const last=parseK(past[past.length-1]),rel=addDays(last,90),left=dayDiff(rel,T);
+    if(left<=0)a.push(['s','O prazo de 90 dias terminou: já pode doar sangue de novo (liberado desde '+full(rel)+').']);
+    else a.push(['n','Última doação em '+full(last)+'. Nova doação liberada em '+full(rel)+' (faltam '+left+(left===1?' dia':' dias')+').']);
+  }
+  const fut=ds.filter(k=>parseK(k)>T);
+  if(fut.length)a.push(['n','Doação marcada para '+full(parseK(fut[0]))+'.']);
+  let n=0;
+  Object.keys(marks).forEach(k=>{if(marks[k]==='sap'&&k.slice(0,4)===String(y))n++;});
+  a.push([n>=11?'w':'n','SAP em '+y+': '+n+' de 11'+(n>=11?' (limite atingido).':'.')]);
+  $('alerts').innerHTML=a.map(x=>'<div class="al '+x[0]+'">'+x[1]+'</div>').join('');
+}
+
+function render(){
+  $('title').textContent=M[m]+' de '+y;
+  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  let h='';
+  for(let i=0;i<first;i++)h+='<div></div>';
+  let duties=0,tD=0,tN=0;const cnt={},dj={},dList=[];
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m,d),k=key(dt),s=marks[k],sw=swaps[k],dej=dejeps[k],duty=isDuty(dt);
+    let bg='transparent',fg='var(--muted)',sub='',desc='sem plantão';
+    if(s){const t=tint(ST[s].h);bg=t[0];fg=t[1];sub=ST[s].c;cnt[s]=(cnt[s]||0)+1;desc=ST[s].l;}
+    else if(sw){const t=tint('green');bg=t[0];fg=t[1];sub='TRC '+sw;desc='troca de plantão '+(sw==='D'?'diurno':'noturno');if(sw==='D')tD++;else tN++;}
+    else if(duty){const t=tint(dutyHue());bg=t[0];fg=t[1];sub=dutyTxt();duties++;desc='plantão '+(turno==='D'?'diurno':'noturno');}
+    let pill='';
+    if(dej){dj[dej]=(dj[dej]||0)+1;dList.push({d:d,h:dej});pill='<span class="pill">DEJ '+dej.split(':')[0]+'h</span>';desc+=', DEJEP às '+dej;}
+    const isSel=key(sel)===k;
+    const isToday=key(now)===k;
+    const bd=isSel?'2px solid var(--accent)':(isToday?'2px solid var(--border-strong)':'1px solid var(--border)');
+    h+='<button data-d="'+d+'" aria-pressed="'+isSel+'" aria-label="'+d+' de '+M[m]+', '+W[dt.getDay()]+': '+desc+'" style="background:'+bg+';color:'+fg+';border:'+bd+'"><span style="font-size:15px;font-weight:600">'+d+'</span><span style="font-size:11px">'+sub+'</span>'+pill+'</button>';
+  }
+  $('grid').innerHTML=h;
+  $('sel').textContent='Dia selecionado: '+W[sel.getDay()]+', '+full(sel);
+  let o='';
+  const clrList=Object.keys(ST).concat(['troca','dejep']);
+  const CL={troca:{l:'Troca de plantão',h:'green'},dejep:{l:'DEJEP',h:'neutral'}};
+  if(!clearing){
+    Object.keys(ST).forEach(k=>{const t=tint(ST[k].h);o+='<button data-s="'+k+'" style="background:'+t[0]+';color:'+t[1]+';border-color:'+t[1]+'">'+ST[k].l+'</button>';});
+    o+='<button data-act="clear" style="grid-column:1 / -1">Limpar marcação</button>';
+  }else{
+    o+='<div style="grid-column:1 / -1;font-size:15px;font-weight:600">O que deseja limpar?</div>';
+    clrList.forEach(k=>{const info=ST[k]||CL[k];const t=tint(info.h);o+='<button data-clr="'+k+'" style="background:'+t[0]+';color:'+t[1]+';border-color:'+t[1]+'">'+info.l+'</button>';});
+    o+='<button data-act="cancel" style="grid-column:1 / -1">Cancelar</button>';
+  }
+  $('opts').innerHTML=o;
+  const cur=dejeps[key(sel)];
+  document.querySelectorAll('button[data-h]').forEach(b=>{b.setAttribute('aria-pressed',cur===b.dataset.h);});
+  const dt=turno==='D'?'diurnos':'noturnos';
+  const card=(bg,fg,l,v,subl)=>'<div class="stat" style="background:'+bg+';color:'+fg+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(subl?'<div class="l">'+subl+'</div>':'')+'</div>';
+  let sm=card('var(--tb-neutral)','var(--text)','Plantões '+dt,duties,'');
+  Object.keys(cnt).forEach(k=>{const t=tint(ST[k].h);sm+=card(t[0],t[1],ST[k].l,cnt[k]+(cnt[k]===1?' dia':' dias'),'');});
+  const tt=tD+tN;
+  let swTxt='';
+  if(tt){const t=tint('green');swTxt=tD+' diurno · '+tN+' noturno';sm+=card(t[0],t[1],'Trocas de plantão',tt+(tt===1?' dia':' dias'),swTxt);}
+  const dTot=dList.length;
+  let djTxt='',djDays='';
+  if(dTot){
+    djTxt=HRS.filter(x=>dj[x]).map(x=>x+' ×'+dj[x]).join(' · ');
+    djDays=dList.map(x=>fmt(new Date(y,m,x.d))+' às '+x.h).join(', ');
+    const chips=dList.map(x=>'<button data-go="'+x.d+'" style="font-size:14px;padding:4px 10px;min-height:36px">'+fmt(new Date(y,m,x.d))+' · '+x.h+'</button>').join('');
+    sm+='<div class="stat" style="grid-column:1 / -1;background:var(--tb-neutral);color:var(--text)"><div class="l">DEJEP em '+M[m]+'</div><div class="v">'+dTot+(dTot===1?' DEJEP marcada':' DEJEP marcadas')+'</div><div class="l" style="margin-bottom:8px">'+djTxt+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+chips+'</div></div>';
+  }
+  $('sum').innerHTML=sm;
+  window._sumText='Resumo da escala 12x36 de '+M[m]+'/'+y+' (turno '+(turno==='D'?'diurno 06h–18h':'noturno 18h–06h')+'): '+duties+' plantões'+Object.keys(cnt).map(k=>'; '+ST[k].l+': '+cnt[k]+' dia(s)').join('')+(tt?'; trocas de plantão: '+tt+' ('+swTxt+')':'')+(dTot?'; DEJEP: '+dTot+' ('+djDays+')':'')+'.';
+  $('startRow').style.display=mode==='cont'?'flex':'none';
+  renderAlerts();
+  renderAgenda();
+  save();
+}
+function gcalUrl(g){
+  const det=g.l+(g.end>g.start?' ('+fmt(g.start)+' a '+fmt(g.end)+')':'')+' - escala 12x36';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(g.l)+'&dates='+ymd(g.start)+'/'+ymd(addDays(g.end,1))+'&details='+encodeURIComponent(det);
+}
+function renderAgenda(){
+  const box=$('agList');
+  const gs=futureGroups().slice(0,30);
+  if(!gs.length){box.innerHTML='<div class="lab">Nada marcado para os próximos dias.</div>';return;}
+  box.innerHTML=gs.map(g=>'<a class="agl" href="'+gcalUrl(g).replace(/&/g,'&amp;')+'" target="_blank" rel="noopener noreferrer"><span>'+g.l+'<br><span class="lab">'+full(g.start)+(g.end>g.start?' a '+full(g.end):'')+'</span></span><b>Adicionar</b></a>').join('');
+}
+function qtyOk(){
+  const q=parseInt($('qty').value,10);
+  if(!q||q<1||q>366){msg('Informe de 1 a 366 dias.',true);return 0;}
+  return q;
+}
+function applyStatus(t){
+  let q=qtyOk();if(!q)return;
+  const k0=key(sel);let note='';
+  if(t==='sap'||t==='sangue'){if(q>1)note=' Marcado só o dia selecionado.';q=1;}
+  if(t==='ferias'&&q>30){msg('Férias: máximo de 30 dias.',true);play('block');return;}
+  if(t==='sap'){
+    let mo=null,n=0;
+    Object.keys(marks).forEach(x=>{if(marks[x]==='sap'&&x!==k0){if(x.slice(0,4)===k0.slice(0,4))n++;if(x.slice(0,7)===k0.slice(0,7))mo=x;}});
+    if(mo){msg('Já existe SAP em '+full(parseK(mo))+'. Limite: 1 por mês.',true);play('block');return;}
+    if(n>=11){msg('Limite de 11 SAP no ano já atingido.',true);play('block');return;}
+    marks[k0]='sap';delete swaps[k0];render();
+    if(n+1===11){msg('Atenção: você marcou as 11 folgas SAP do ano.',true);play('alert');}
+    else{msg('SAP marcada ('+(n+1)+' de 11 no ano).'+note);play('sap');}
+    return;
+  }
+  if(t==='sangue'){
+    let bad=null;
+    Object.keys(marks).forEach(x=>{if(marks[x]==='sangue'&&x!==k0){const o=parseK(x),diff=Math.abs(dayDiff(o,sel));if(diff<90&&(!bad||diff<bad.diff))bad={o:o,diff:diff};}});
+    if(bad){
+      if(bad.o<sel)msg('Última doação em '+full(bad.o)+'. Nova doação só a partir de '+full(addDays(bad.o,90))+'.',true);
+      else msg('Há doação marcada em '+full(bad.o)+'. É preciso 90 dias de intervalo.',true);
+      play('block');return;
+    }
+    marks[k0]='sangue';delete swaps[k0];render();
+    msg('Doação marcada. Nova doação liberada em '+full(addDays(sel,90))+'.'+note);play('sangue');return;
+  }
+  for(let i=0;i<q;i++){const k=key(addDays(sel,i));marks[k]=t;delete swaps[k];}
+  render();
+  msg(ST[t].l+' marcada em '+q+(q===1?' dia.':' dias.'));play(t);
+}
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  sel=new Date(y,m,+b.dataset.d);msg('');render();
+});
+$('sum').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-go]');if(!b)return;
+  sel=new Date(y,m,+b.dataset.go);msg('');render();
+});
+$('opts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='clear'){clearing=true;msg('');render();return;}
+  if(a==='cancel'){clearing=false;msg('');render();return;}
+  if(b.dataset.s){applyStatus(b.dataset.s);return;}
+  if(b.dataset.clr){
+    const q=qtyOk();if(!q)return;
+    const t=b.dataset.clr;let r=0;
+    for(let i=0;i<q;i++){
+      const k=key(addDays(sel,i));
+      if(t==='troca'){if(swaps[k]){delete swaps[k];r++;}}
+      else if(t==='dejep'){if(dejeps[k]){delete dejeps[k];r++;}}
+      else if(marks[k]===t){delete marks[k];r++;}
+    }
+    clearing=false;
+    const nm=t==='troca'?'Troca de plantão':(t==='dejep'?'DEJEP':ST[t].l);
+    render();
+    msg(r?nm+' removida de '+r+(r===1?' dia.':' dias.'):'Nenhuma marcação de '+nm+' nesse período.',!r);
+    play(r?'clear':'block');
+  }
+});
+function doSwap(t){
+  const q=qtyOk();if(!q)return;
+  for(let i=0;i<q;i++){const k=key(addDays(sel,i));swaps[k]=t;delete marks[k];}
+  render();
+  msg('Troca de plantão '+(t==='D'?'diurno':'noturno')+' marcada em '+q+(q===1?' dia.':' dias.'));play('troca');
+}
+$('swD').addEventListener('click',()=>doSwap('D'));
+$('swN').addEventListener('click',()=>doSwap('N'));
+document.querySelectorAll('button[data-h]').forEach(b=>b.addEventListener('click',()=>{
+  const h=b.dataset.h,q=qtyOk();if(!q)return;
+  if(q===1&&dejeps[key(sel)]===h){delete dejeps[key(sel)];render();msg('DEJEP removida de '+fmt(sel)+'.');play('clear');return;}
+  for(let i=0;i<q;i++)dejeps[key(addDays(sel,i))]=h;
+  render();
+  msg('DEJEP às '+h+' marcada em '+q+(q===1?' dia ('+fmt(sel)+').':' dias a partir de '+fmt(sel)+'.'));play('dejep');
+}));
+$('qty').addEventListener('input',()=>{msg('');});
+$('prev').addEventListener('click',()=>{m--;if(m<0){m=11;y--;}render();});
+$('next').addEventListener('click',()=>{m++;if(m>11){m=0;y++;}render();});
+function setT(t){turno=t;$('tD').setAttribute('aria-pressed',t==='D');$('tN').setAttribute('aria-pressed',t==='N');render();}
+$('tD').addEventListener('click',()=>setT('D'));
+$('tN').addEventListener('click',()=>setT('N'));
+$('mode').addEventListener('change',e=>{mode=e.target.value;render();});
+$('start').addEventListener('change',render);
+
+$('copy').addEventListener('click',()=>{
+  const t=window._sumText||'';
+  const fallback=()=>{const ta=$('cp');ta.hidden=false;ta.value=t;ta.focus();ta.select();msg('Selecione e copie o texto abaixo.');};
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(()=>{$('cp').hidden=true;msg('Resumo copiado.');},fallback);
+    }else fallback();
+  }catch(e){fallback();}
+});
+
+function setSnd(){
+  $('snd').setAttribute('aria-pressed',soundOn);
+  $('snd').textContent='Som suave: '+(soundOn?'ligado':'desligado');
+}
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;setSnd();save();if(soundOn)play('clear');});
+
+function icsEsc(s){return s.replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,');}
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+function futureGroups(){
+  const T0=addDays(today0(),1);
+  const it=[];
+  Object.keys(marks).forEach(k=>it.push({k:k,l:ST[marks[k]].l}));
+  Object.keys(swaps).forEach(k=>it.push({k:k,l:'Troca de plantão '+(swaps[k]==='D'?'diurno 06h–18h':'noturno 18h–06h')}));
+  Object.keys(dejeps).forEach(k=>it.push({k:k,l:'DEJEP às '+dejeps[k]}));
+  const fut=it.filter(x=>parseK(x.k)>=T0).sort((a,b)=>a.l===b.l?(a.k<b.k?-1:1):(a.l<b.l?-1:1));
+  const groups=[];let cur=null;
+  fut.forEach(x=>{
+    const d=parseK(x.k);
+    if(cur&&cur.l===x.l&&dayDiff(d,cur.end)===1){cur.end=d;}
+    else{if(cur)groups.push(cur);cur={l:x.l,start:d,end:d};}
+  });
+  if(cur)groups.push(cur);
+  const ds=Object.keys(marks).filter(k=>marks[k]==='sangue').sort();
+  if(ds.length){
+    const rel=addDays(parseK(ds[ds.length-1]),90);
+    if(rel>=T0)groups.push({l:'Doação de sangue liberada novamente',start:rel,end:rel});
+  }
+  return groups;
+}
+function buildIcs(groups){
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Escala 12x36//PT','CALSCALE:GREGORIAN'];
+  groups.forEach((g,i)=>{
+    const label=g.l+(g.end>g.start?' ('+fmt(g.start)+' a '+fmt(g.end)+')':'');
+    L.push('BEGIN:VEVENT','UID:esc1236-'+ymd(g.start)+'-'+g.l.replace(/[^A-Za-z0-9]/g,'')+'@escala1236',
+      'DTSTAMP:'+stamp,
+      'DTSTART;VALUE=DATE:'+ymd(g.start),
+      'DTEND;VALUE=DATE:'+ymd(addDays(g.end,1)),
+      'SUMMARY:'+icsEsc(g.l),
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Em 3 dias: '+label),'TRIGGER:-PT63H','END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Amanhã: '+label),'TRIGGER:-PT15H','END:VALARM',
+      'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.join('\r\n')+'\r\n';
+}
+$('rem').addEventListener('click',()=>{
+  const groups=futureGroups();
+  if(!groups.length){msg('Nada marcado para os próximos dias.',true);play('block');return;}
+  const ics=buildIcs(groups);
+  if(DL){
+    DL.save({filename:'lembretes-escala.ics',data:ics}).then(
+      ()=>{msg('Arquivo salvo. Abra para adicionar os lembretes ao calendário.');},
+      e=>{msg(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar o arquivo.',true);}
+    );
+    return;
+  }
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+    a.download='lembretes-escala.ics';
+    document.body.appendChild(a);a.click();a.remove();
+    msg('Arquivo gerado. Abra para adicionar os lembretes ao calendário.');
+  }catch(e){msg('Não foi possível gerar o arquivo.',true);}
+});
+try{
+  if(window.claude&&claude.use){
+    claude.use('downloads').then(x=>{DL=x;$('rem').hidden=!x;},()=>{});
+  }else{
+    $('rem').hidden=false;
+  }
+}catch(e){}
+
+
+$('wipe').addEventListener('click',()=>{
+  if(!confirm('Apagar TODAS as marcações, trocas e DEJEP salvas neste aparelho?'))return;
+  marks={};swaps={};dejeps={};clearing=false;
+  try{localStorage.removeItem(SK);}catch(e){}
+  render();msg('Calendário limpo neste aparelho.');play('clear');
+});
+
+load();
+$('mode').value=mode;
+setSnd();
+setT(turno);
+</script>
+</body>
+</html>
