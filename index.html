@@ -97,7 +97,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
 <body>
 <main>
 <h1>Escala 12x36</h1>
-<p class="sub">Plantão diurno e noturno, com marcações e avisos</p>
+<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v2</p>
 
 <div id="alerts" style="margin:0 0 12px"></div>
 
@@ -115,6 +115,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
 <div class="row">
   <label class="lab" for="mode">Escala</label>
   <select id="mode" style="flex:1">
+    <option value="none">Escolher minha escala</option>
     <option value="odd">Dias ímpares</option>
     <option value="even">Dias pares</option>
     <option value="cont">Alternado contínuo</option>
@@ -187,9 +188,9 @@ saude:{l:'Licença saúde',c:'LS',h:'magenta'}
 };
 const HRS=['7:00','8:00','9:00','21:00'];
 const SND={sap:[523.25,659.25],ferias:[659.25,783.99,1046.5],prem:[587.33,880],sangue:[440,659.25],saude:[392,523.25],troca:[698.46,880],dejep:[523.25,783.99],clear:[523.25],alert:[783.99,587.33],block:[330,277.18]};
-const SK='escala1236_v1';
+const SK='escala1236_v2_limpa';
 const now=new Date();
-let y=now.getFullYear(),m=now.getMonth(),turno='D',mode='odd',clearing=false,soundOn=true,AC=null,DL=null;
+let y=now.getFullYear(),m=now.getMonth(),turno='D',mode='none',clearing=false,soundOn=true,AC=null,DL=null;
 let marks={},swaps={},dejeps={};
 let sel=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 const pad=n=>String(n).padStart(2,'0');
@@ -212,7 +213,7 @@ function load(){
     Object.keys(o.swaps||{}).forEach(k=>{if(KEYRE.test(k)&&(o.swaps[k]==='D'||o.swaps[k]==='N'))swaps[k]=o.swaps[k];});
     Object.keys(o.dejeps||{}).forEach(k=>{if(KEYRE.test(k)&&HRS.indexOf(o.dejeps[k])>=0)dejeps[k]=o.dejeps[k];});
     if(o.turno==='D'||o.turno==='N')turno=o.turno;
-    if(o.mode==='odd'||o.mode==='even'||o.mode==='cont')mode=o.mode;
+    if(o.mode==='none'||o.mode==='odd'||o.mode==='even'||o.mode==='cont')mode=o.mode;
     if(o.start&&KEYRE.test(o.start))$('start').value=o.start;
     if(o.soundOn===false)soundOn=false;
   }catch(e){}
@@ -240,6 +241,7 @@ function play(name){
 }
 function tint(h){return ['var(--tb-'+h+')','var(--tt-'+h+')'];}
 function isDuty(d){
+  if(mode==='none')return false;
   if(mode==='odd')return d.getDate()%2===1;
   if(mode==='even')return d.getDate()%2===0;
   const p=$('start').value.split('-');
