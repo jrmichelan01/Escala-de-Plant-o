@@ -97,7 +97,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
 <body>
 <main>
 <h1>Escala 12x36</h1>
-<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v8</p>
+<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v9</p>
 
 <div id="alerts" style="margin:0 0 12px"></div>
 
@@ -176,7 +176,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
 <button id="wipe" style="width:100%;margin-top:8px;color:var(--danger);border-color:var(--danger)">Apagar todas as marcações deste aparelho</button>
 <div class="card" style="margin-top:14px">
   <div style="font-size:15px;font-weight:600;margin:0 0 4px">Agenda do celular</div>
-  <div class="lab" style="margin:0 0 10px">Toque em Adicionar para abrir o Google Agenda com o evento pronto, sem baixar arquivo. O alarme toca conforme as notificações do seu Google Agenda.</div>
+  <div class="lab" style="margin:0 0 10px">Cada marcação entra no calendário do celular só depois de tocar em Adicionar nela e salvar na tela do Google Agenda que abre. Marque um mês antes sem problema: os itens aparecem separados por mês aqui embaixo. O alarme toca conforme as notificações do seu Google Agenda.</div>
   <div id="agList"></div>
   <div class="lab" style="margin-top:8px">Configuração única: no Google Agenda, abra Configurações, escolha a sua agenda e, em notificações de eventos de dia inteiro, acrescente 3 dias antes e 1 dia antes, às 9:00. Os nomes das opções podem variar um pouco.</div>
 </div>
@@ -359,7 +359,13 @@ function renderAgenda(){
   const box=$('agList');
   const gs=futureGroups();
   if(!gs.length){box.innerHTML='<div class="lab">Nada marcado para os próximos dias.</div>';return;}
-  box.innerHTML=gs.map(g=>'<a class="agl" href="'+gcalUrl(g).replace(/&/g,'&amp;')+'" target="_blank" rel="noopener noreferrer"><span>'+g.l+'<br><span class="lab">'+full(g.start)+(g.end>g.start?' a '+full(g.end):'')+'</span></span><b>Adicionar</b></a>').join('');
+  let h='',lastMo='';
+  gs.forEach(g=>{
+    const mo=M[g.start.getMonth()]+' de '+g.start.getFullYear();
+    if(mo!==lastMo){h+='<div class="lab" style="margin:12px 0 6px;font-weight:700;text-transform:capitalize">'+mo+'</div>';lastMo=mo;}
+    h+='<a class="agl" href="'+gcalUrl(g).replace(/&/g,'&amp;')+'" target="_blank" rel="noopener noreferrer"><span>'+g.l+'<br><span class="lab">'+full(g.start)+(g.end>g.start?' a '+full(g.end):'')+'</span></span><b>Adicionar</b></a>';
+  });
+  box.innerHTML=h;
 }
 function qtyOk(){
   const q=parseInt($('qty').value,10);
