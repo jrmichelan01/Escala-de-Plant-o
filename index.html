@@ -25,7 +25,7 @@
   --tb-red:#FADADA;--tt-red:#8F1F1F;
   --tb-magenta:#F8DAE9;--tt-magenta:#8A1F55;
   --tb-green:#DDF0D2;--tt-green:#2F5F12;
-  --tb-neutral:#E7EAEE;--tt-neutral:#4A5563;--tb-brown:#E3C9A8;--tt-brown:#5C3310;
+  --tb-neutral:#E7EAEE;--tt-neutral:#4A5563;--tb-brown:#E3C9A8;--tt-brown:#5C3310;--tb-cyan:#BFE8E2;--tt-cyan:#0B4F47;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -43,7 +43,7 @@
     --tb-red:#4E1E1E;--tt-red:#F5AAAA;
     --tb-magenta:#4F1E3A;--tt-magenta:#F2AACB;
     --tb-green:#24401A;--tt-green:#B5E09A;
-    --tb-neutral:#2A323C;--tt-neutral:#B7C1CE;--tb-brown:#4A2E18;--tt-brown:#F0C9A0;
+    --tb-neutral:#2A323C;--tt-neutral:#B7C1CE;--tb-brown:#4A2E18;--tt-brown:#F0C9A0;--tb-cyan:#123F3A;--tt-cyan:#9FE8DC;
   }
 }
 :root[data-theme="dark"]{
@@ -58,7 +58,7 @@
   --tb-red:#4E1E1E;--tt-red:#F5AAAA;
   --tb-magenta:#4F1E3A;--tt-magenta:#F2AACB;
   --tb-green:#24401A;--tt-green:#B5E09A;
-  --tb-neutral:#2A323C;--tt-neutral:#B7C1CE;--tb-brown:#4A2E18;--tt-brown:#F0C9A0;
+  --tb-neutral:#2A323C;--tt-neutral:#B7C1CE;--tb-brown:#4A2E18;--tt-brown:#F0C9A0;--tb-cyan:#123F3A;--tt-cyan:#9FE8DC;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *,*::before,*::after{box-sizing:border-box}
@@ -97,7 +97,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
 <body>
 <main>
 <h1>Escala 12x36</h1>
-<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v7</p>
+<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v8</p>
 
 <div id="alerts" style="margin:0 0 12px"></div>
 
@@ -143,7 +143,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
     <label class="lab" for="diaTime">Horário da Diária</label>
     <input type="time" id="diaTime" value="07:00" step="60" style="flex:1">
   </div>
-  <div class="lab" style="margin-top:6px">Para marcar Diária: escolha o horário acima e toque em Diária.</div>
+  <div class="lab" style="margin-top:6px">Para marcar Diária cheia ou Meia diária: escolha o horário acima e toque na opção.</div>
 
   <div class="sec">Troca de plantão</div>
   <div class="lab" style="margin:0 0 6px">Para trabalhar em plantão que não é o seu</div>
@@ -192,11 +192,12 @@ ferias:{l:'Férias',c:'FÉR',h:'aqua'},
 prem:{l:'Licença prêmio',c:'LP',h:'orange'},
 sangue:{l:'Doação de sangue',c:'DOA',h:'red'},
 saude:{l:'Licença saúde',c:'LS',h:'magenta'},
-diaria:{l:'Diária',c:'DIÁ',h:'brown'}
+diaria:{l:'Diária cheia',c:'DIÁ',h:'brown'},
+meia:{l:'Meia diária',c:'MEIA',h:'cyan'}
 };
 const fmtH=h=>{const p=String(h).split(':');return pad(+p[0])+':'+pad(+p[1]||0);};
 const okH=h=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(h));if(!m)return false;const t=(+m[1])*60+(+m[2]);return (+m[2])<60&&(t===0||(t>=360&&t<1440));};
-const SND={sap:[523.25,659.25],ferias:[659.25,783.99,1046.5],prem:[587.33,880],sangue:[440,659.25],saude:[392,523.25],diaria:[659.25,880],troca:[698.46,880],dejep:[523.25,783.99],clear:[523.25],alert:[783.99,587.33],block:[330,277.18]};
+const SND={sap:[523.25,659.25],ferias:[659.25,783.99,1046.5],prem:[587.33,880],sangue:[440,659.25],saude:[392,523.25],diaria:[659.25,880],meia:[587.33,783.99],troca:[698.46,880],dejep:[523.25,783.99],clear:[523.25],alert:[783.99,587.33],block:[330,277.18]};
 const SK='escala1236_v2_limpa';
 const now=new Date();
 let y=now.getFullYear(),m=now.getMonth(),turno='D',mode='none',clearing=false,soundOn=true,AC=null,DL=null;
@@ -267,13 +268,13 @@ function renderAlerts(){
   const T=today0(),tom=addDays(T,1),tk=key(tom);
   const a=[];
   const it=[];
-  if(marks[tk])it.push(ST[marks[tk]].l+(marks[tk]==='diaria'&&diarias[tk]?' às '+fmtH(diarias[tk]):''));
+  if(marks[tk])it.push(ST[marks[tk]].l+((marks[tk]==='diaria'||marks[tk]==='meia')&&diarias[tk]?' às '+fmtH(diarias[tk]):''));
   if(swaps[tk])it.push('Troca de plantão '+(swaps[tk]==='D'?'diurno 06–18':'noturno 18–06'));
   if(dejeps[tk])it.push('DEJEP às '+fmtH(dejeps[tk]));
   if(it.length)a.push(['w','Amanhã ('+full(tom)+'): '+it.join(' · ')]);
   else a.push(['n','Nada marcado para amanhã ('+fmt(tom)+').']);
   const d3=addDays(T,3),k3=key(d3),i3=[];
-  if(marks[k3])i3.push(ST[marks[k3]].l+(marks[k3]==='diaria'&&diarias[k3]?' às '+fmtH(diarias[k3]):''));
+  if(marks[k3])i3.push(ST[marks[k3]].l+((marks[k3]==='diaria'||marks[k3]==='meia')&&diarias[k3]?' às '+fmtH(diarias[k3]):''));
   if(swaps[k3])i3.push('Troca de plantão '+(swaps[k3]==='D'?'diurno 06–18':'noturno 18–06'));
   if(dejeps[k3])i3.push('DEJEP às '+fmtH(dejeps[k3]));
   if(i3.length)a.push(['w','Em 3 dias ('+full(d3)+'): '+i3.join(' · ')]);
@@ -301,7 +302,7 @@ function render(){
   for(let d=1;d<=n;d++){
     const dt=new Date(y,m,d),k=key(dt),s=marks[k],sw=swaps[k],dej=dejeps[k],duty=isDuty(dt);
     let bg='transparent',fg='var(--muted)',sub='',desc='sem plantão';
-    if(s){const t=tint(ST[s].h);bg=t[0];fg=t[1];sub=ST[s].c+(s==='diaria'&&diarias[k]?' '+fmtH(diarias[k]):'');cnt[s]=(cnt[s]||0)+1;desc=ST[s].l+(s==='diaria'&&diarias[k]?' às '+fmtH(diarias[k]):'');}
+    if(s){const t=tint(ST[s].h);bg=t[0];fg=t[1];sub=ST[s].c+((s==='diaria'||s==='meia')&&diarias[k]?' '+fmtH(diarias[k]):'');cnt[s]=(cnt[s]||0)+1;desc=ST[s].l+((s==='diaria'||s==='meia')&&diarias[k]?' às '+fmtH(diarias[k]):'');}
     else if(sw){const t=tint('green');bg=t[0];fg=t[1];sub='TRC '+sw;desc='troca de plantão '+(sw==='D'?'diurno':'noturno');if(sw==='D')tD++;else tN++;}
     else if(duty){const t=tint(dutyHue());bg=t[0];fg=t[1];sub=dutyTxt();duties++;desc='plantão '+(turno==='D'?'diurno':'noturno');}
     let pill='';
@@ -392,10 +393,10 @@ function applyStatus(t){
     msg('Doação marcada. Nova doação liberada em '+full(addDays(sel,90))+'.'+note);play('sangue');return;
   }
   let dh='';
-  if(t==='diaria'){dh=$('diaTime').value;if(!/^\d{2}:\d{2}$/.test(dh)){msg('Escolha o horário da Diária.',true);play('block');return;}}
-  for(let i=0;i<q;i++){const k=key(addDays(sel,i));marks[k]=t;delete swaps[k];if(t==='diaria')diarias[k]=fmtH(dh);else delete diarias[k];}
+  if(t==='diaria'||t==='meia'){dh=$('diaTime').value;if(!/^\d{2}:\d{2}$/.test(dh)){msg('Escolha o horário da Diária.',true);play('block');return;}}
+  for(let i=0;i<q;i++){const k=key(addDays(sel,i));marks[k]=t;delete swaps[k];if(t==='diaria'||t==='meia')diarias[k]=fmtH(dh);else delete diarias[k];}
   render();
-  msg(ST[t].l+(t==='diaria'?' às '+fmtH(dh):'')+' marcada em '+q+(q===1?' dia.':' dias.'));play(t);
+  msg(ST[t].l+((t==='diaria'||t==='meia')?' às '+fmtH(dh):'')+' marcada em '+q+(q===1?' dia.':' dias.'));play(t);
 }
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('button[data-d]');if(!b)return;
@@ -479,7 +480,7 @@ const ymd=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 function futureGroups(){
   const T0=addDays(today0(),1);
   const it=[];
-  Object.keys(marks).forEach(k=>it.push({k:k,l:ST[marks[k]].l+(marks[k]==='diaria'&&diarias[k]?' às '+fmtH(diarias[k]):'')}));
+  Object.keys(marks).forEach(k=>it.push({k:k,l:ST[marks[k]].l+((marks[k]==='diaria'||marks[k]==='meia')&&diarias[k]?' às '+fmtH(diarias[k]):'')}));
   Object.keys(swaps).forEach(k=>it.push({k:k,l:'Troca de plantão '+(swaps[k]==='D'?'diurno 06h–18h':'noturno 18h–06h')}));
   Object.keys(dejeps).forEach(k=>it.push({k:k,l:'DEJEP às '+fmtH(dejeps[k])}));
   const fut=it.filter(x=>parseK(x.k)>=T0).sort((a,b)=>a.l===b.l?(a.k<b.k?-1:1):(a.l<b.l?-1:1));
