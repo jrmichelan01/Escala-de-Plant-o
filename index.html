@@ -85,7 +85,7 @@ input,select{background:var(--surface);border:1px solid var(--border);border-rad
 .al.n{background:var(--surface);color:var(--text)}
 #grid button{height:60px;min-height:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 4px;text-align:center;font-size:12px;color:var(--muted)}
-.pill{font-size:11px;line-height:14px;padding:0 4px;border-radius:4px;background:var(--ink);color:var(--bg)}
+.pill{font-size:11px;font-weight:700;line-height:15px;padding:1px 5px;border-radius:4px;background:#C2410C;color:#FFFFFF}
 .stat{border-radius:8px;padding:10px}
 .agl{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:0 0 6px;min-height:44px;font-size:14px}
 .agl b{color:var(--accent);font-weight:600;flex:none}
@@ -97,7 +97,7 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
 <body>
 <main>
 <h1>Escala 12x36</h1>
-<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v2</p>
+<p class="sub">Plantão diurno e noturno, com marcações e avisos · versão limpa v3</p>
 
 <div id="alerts" style="margin:0 0 12px"></div>
 
@@ -148,13 +148,15 @@ textarea{width:100%;min-height:90px;background:var(--surface);color:var(--text);
   </div>
 
   <div class="sec">DEJEP a partir do dia selecionado</div>
-  <div class="g2">
-    <button class="tg" data-h="7:00" aria-pressed="false">7:00</button>
-    <button class="tg" data-h="8:00" aria-pressed="false">8:00</button>
-    <button class="tg" data-h="9:00" aria-pressed="false">9:00</button>
-    <button class="tg" data-h="21:00" aria-pressed="false">21:00 (noturno)</button>
+  <div class="row">
+    <label class="lab" for="dejTime">Horário</label>
+    <input type="time" id="dejTime" value="07:00" step="60" style="flex:1">
   </div>
-  <div class="lab" style="margin-top:6px">Com 1 dia, tocar no mesmo horário de novo remove.</div>
+  <div class="g2">
+    <button id="dejGo" style="background:#C2410C;color:#FFFFFF;border-color:#C2410C;font-weight:600">Marcar DEJEP</button>
+    <button id="dejDel">Remover DEJEP</button>
+  </div>
+  <div class="lab" style="margin-top:6px">Escolha qualquer horário das 06:00 até as 00:00. Vale para a quantidade de dias seguidos acima.</div>
 
   <div id="err" aria-live="polite" aria-atomic="true" style="font-size:14px;min-height:20px;margin-top:8px"></div>
 </div>
@@ -186,7 +188,8 @@ prem:{l:'Licença prêmio',c:'LP',h:'orange'},
 sangue:{l:'Doação de sangue',c:'DOA',h:'red'},
 saude:{l:'Licença saúde',c:'LS',h:'magenta'}
 };
-const HRS=['7:00','8:00','9:00','21:00'];
+const fmtH=h=>{const p=String(h).split(':');return pad(+p[0])+':'+pad(+p[1]||0);};
+const okH=h=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(h));if(!m)return false;const t=(+m[1])*60+(+m[2]);return (+m[2])<60&&(t===0||(t>=360&&t<1440));};
 const SND={sap:[523.25,659.25],ferias:[659.25,783.99,1046.5],prem:[587.33,880],sangue:[440,659.25],saude:[392,523.25],troca:[698.46,880],dejep:[523.25,783.99],clear:[523.25],alert:[783.99,587.33],block:[330,277.18]};
 const SK='escala1236_v2_limpa';
 const now=new Date();
@@ -211,7 +214,7 @@ function load(){
     const o=JSON.parse(raw);
     Object.keys(o.marks||{}).forEach(k=>{if(KEYRE.test(k)&&ST[o.marks[k]])marks[k]=o.marks[k];});
     Object.keys(o.swaps||{}).forEach(k=>{if(KEYRE.test(k)&&(o.swaps[k]==='D'||o.swaps[k]==='N'))swaps[k]=o.swaps[k];});
-    Object.keys(o.dejeps||{}).forEach(k=>{if(KEYRE.test(k)&&HRS.indexOf(o.dejeps[k])>=0)dejeps[k]=o.dejeps[k];});
+    Object.keys(o.dejeps||{}).forEach(k=>{if(KEYRE.test(k)&&okH(o.dejeps[k]))dejeps[k]=fmtH(o.dejeps[k]);});
     if(o.turno==='D'||o.turno==='N')turno=o.turno;
     if(o.mode==='none'||o.mode==='odd'||o.mode==='even'||o.mode==='cont')mode=o.mode;
     if(o.start&&KEYRE.test(o.start))$('start').value=o.start;
@@ -259,13 +262,13 @@ function renderAlerts(){
   const it=[];
   if(marks[tk])it.push(ST[marks[tk]].l);
   if(swaps[tk])it.push('Troca de plantão '+(swaps[tk]==='D'?'diurno 06–18':'noturno 18–06'));
-  if(dejeps[tk])it.push('DEJEP às '+dejeps[tk]);
+  if(dejeps[tk])it.push('DEJEP às '+fmtH(dejeps[tk]));
   if(it.length)a.push(['w','Amanhã ('+full(tom)+'): '+it.join(' · ')]);
   else a.push(['n','Nada marcado para amanhã ('+fmt(tom)+').']);
   const d3=addDays(T,3),k3=key(d3),i3=[];
   if(marks[k3])i3.push(ST[marks[k3]].l);
   if(swaps[k3])i3.push('Troca de plantão '+(swaps[k3]==='D'?'diurno 06–18':'noturno 18–06'));
-  if(dejeps[k3])i3.push('DEJEP às '+dejeps[k3]);
+  if(dejeps[k3])i3.push('DEJEP às '+fmtH(dejeps[k3]));
   if(i3.length)a.push(['w','Em 3 dias ('+full(d3)+'): '+i3.join(' · ')]);
   const ds=Object.keys(marks).filter(k=>marks[k]==='sangue').sort();
   const past=ds.filter(k=>parseK(k)<=T);
@@ -295,10 +298,10 @@ function render(){
     else if(sw){const t=tint('green');bg=t[0];fg=t[1];sub='TRC '+sw;desc='troca de plantão '+(sw==='D'?'diurno':'noturno');if(sw==='D')tD++;else tN++;}
     else if(duty){const t=tint(dutyHue());bg=t[0];fg=t[1];sub=dutyTxt();duties++;desc='plantão '+(turno==='D'?'diurno':'noturno');}
     let pill='';
-    if(dej){dj[dej]=(dj[dej]||0)+1;dList.push({d:d,h:dej});pill='<span class="pill">DEJ '+dej.split(':')[0]+'h</span>';desc+=', DEJEP às '+dej;}
+    if(dej){dj[dej]=(dj[dej]||0)+1;dList.push({d:d,h:dej});pill='<span class="pill">DEJ '+fmtH(dej)+'</span>';desc+=', DEJEP às '+fmtH(dej);}
     const isSel=key(sel)===k;
     const isToday=key(now)===k;
-    const bd=isSel?'2px solid var(--accent)':(isToday?'2px solid var(--border-strong)':'1px solid var(--border)');
+    const bd=isSel?'2px solid var(--accent)':(dej?'2px solid #C2410C':(isToday?'2px solid var(--border-strong)':'1px solid var(--border)'));
     h+='<button data-d="'+d+'" aria-pressed="'+isSel+'" aria-label="'+d+' de '+M[m]+', '+W[dt.getDay()]+': '+desc+'" style="background:'+bg+';color:'+fg+';border:'+bd+'"><span style="font-size:15px;font-weight:600">'+d+'</span><span style="font-size:11px">'+sub+'</span>'+pill+'</button>';
   }
   $('grid').innerHTML=h;
@@ -316,7 +319,7 @@ function render(){
   }
   $('opts').innerHTML=o;
   const cur=dejeps[key(sel)];
-  document.querySelectorAll('button[data-h]').forEach(b=>{b.setAttribute('aria-pressed',cur===b.dataset.h);});
+  if(cur)$('dejTime').value=fmtH(cur);
   const dt=turno==='D'?'diurnos':'noturnos';
   const card=(bg,fg,l,v,subl)=>'<div class="stat" style="background:'+bg+';color:'+fg+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(subl?'<div class="l">'+subl+'</div>':'')+'</div>';
   let sm=card('var(--tb-neutral)','var(--text)','Plantões '+dt,duties,'');
@@ -327,8 +330,8 @@ function render(){
   const dTot=dList.length;
   let djTxt='',djDays='';
   if(dTot){
-    djTxt=HRS.filter(x=>dj[x]).map(x=>x+' ×'+dj[x]).join(' · ');
-    djDays=dList.map(x=>fmt(new Date(y,m,x.d))+' às '+x.h).join(', ');
+    djTxt=Object.keys(dj).sort().map(x=>fmtH(x)+' ×'+dj[x]).join(' · ');
+    djDays=dList.map(x=>fmt(new Date(y,m,x.d))+' às '+fmtH(x.h)).join(', ');
     const chips=dList.map(x=>'<button data-go="'+x.d+'" style="font-size:14px;padding:4px 10px;min-height:36px">'+fmt(new Date(y,m,x.d))+' · '+x.h+'</button>').join('');
     sm+='<div class="stat" style="grid-column:1 / -1;background:var(--tb-neutral);color:var(--text)"><div class="l">DEJEP em '+M[m]+'</div><div class="v">'+dTot+(dTot===1?' DEJEP marcada':' DEJEP marcadas')+'</div><div class="l" style="margin-bottom:8px">'+djTxt+'</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+chips+'</div></div>';
   }
@@ -422,13 +425,20 @@ function doSwap(t){
 }
 $('swD').addEventListener('click',()=>doSwap('D'));
 $('swN').addEventListener('click',()=>doSwap('N'));
-document.querySelectorAll('button[data-h]').forEach(b=>b.addEventListener('click',()=>{
-  const h=b.dataset.h,q=qtyOk();if(!q)return;
-  if(q===1&&dejeps[key(sel)]===h){delete dejeps[key(sel)];render();msg('DEJEP removida de '+fmt(sel)+'.');play('clear');return;}
-  for(let i=0;i<q;i++)dejeps[key(addDays(sel,i))]=h;
+$('dejGo').addEventListener('click',()=>{
+  const h=$('dejTime').value,q=qtyOk();if(!q)return;
+  if(!okH(h)){msg('Escolha um horário das 06:00 até as 00:00.',true);play('block');return;}
+  for(let i=0;i<q;i++)dejeps[key(addDays(sel,i))]=fmtH(h);
   render();
-  msg('DEJEP às '+h+' marcada em '+q+(q===1?' dia ('+fmt(sel)+').':' dias a partir de '+fmt(sel)+'.'));play('dejep');
-}));
+  msg('DEJEP às '+fmtH(h)+' marcada em '+q+(q===1?' dia ('+fmt(sel)+').':' dias a partir de '+fmt(sel)+'.'));play('dejep');
+});
+$('dejDel').addEventListener('click',()=>{
+  const q=qtyOk();if(!q)return;let r=0;
+  for(let i=0;i<q;i++){const k=key(addDays(sel,i));if(dejeps[k]){delete dejeps[k];r++;}}
+  render();
+  msg(r?'DEJEP removida de '+r+(r===1?' dia.':' dias.'):'Nenhuma DEJEP nesse período.',!r);
+  play(r?'clear':'block');
+});
 $('qty').addEventListener('input',()=>{msg('');});
 $('prev').addEventListener('click',()=>{m--;if(m<0){m=11;y--;}render();});
 $('next').addEventListener('click',()=>{m++;if(m>11){m=0;y++;}render();});
@@ -461,7 +471,7 @@ function futureGroups(){
   const it=[];
   Object.keys(marks).forEach(k=>it.push({k:k,l:ST[marks[k]].l}));
   Object.keys(swaps).forEach(k=>it.push({k:k,l:'Troca de plantão '+(swaps[k]==='D'?'diurno 06h–18h':'noturno 18h–06h')}));
-  Object.keys(dejeps).forEach(k=>it.push({k:k,l:'DEJEP às '+dejeps[k]}));
+  Object.keys(dejeps).forEach(k=>it.push({k:k,l:'DEJEP às '+fmtH(dejeps[k])}));
   const fut=it.filter(x=>parseK(x.k)>=T0).sort((a,b)=>a.l===b.l?(a.k<b.k?-1:1):(a.l<b.l?-1:1));
   const groups=[];let cur=null;
   fut.forEach(x=>{
